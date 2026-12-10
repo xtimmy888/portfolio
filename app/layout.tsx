@@ -84,7 +84,7 @@ const personJsonLd = {
     "@type": "CollegeOrUniversity",
     name: "Memorial University of Newfoundland",
   },
-  sameAs: [profile.socials.github, profile.socials.linkedin],
+  sameAs: Object.values(profile.socials).filter((u) => u.startsWith("http")),
   knowsAbout: [
     "Machine Learning",
     "Quantitative Finance",

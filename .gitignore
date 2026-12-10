@@ -30,3 +30,6 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
+
+# resumes: kept locally, never published (the repo is public)
+assets/*.pdf

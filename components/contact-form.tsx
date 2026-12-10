@@ -3,13 +3,15 @@
 import { useState } from "react";
 import { Send, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 type Status = "idle" | "submitting" | "success" | "error";
 
 const inputClasses =
   "w-full rounded-xl border border-border bg-[color-mix(in_oklab,var(--foreground)_3%,transparent)] px-4 py-3 text-sm text-foreground placeholder:text-muted/70 transition-colors focus:border-accent focus-visible:outline-none";
 
-export function ContactForm() {
+/** `className` restyles the outer box (e.g. the frosted-glass look on the galaxy). */
+export function ContactForm({ className }: { className?: string }) {
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
 
@@ -43,7 +45,12 @@ export function ContactForm() {
 
   if (status === "success") {
     return (
-      <div className="flex h-full flex-col items-center justify-center rounded-2xl border border-border bg-card p-8 text-center">
+      <div
+        className={cn(
+          "flex h-full flex-col items-center justify-center rounded-2xl border border-border bg-card p-8 text-center",
+          className,
+        )}
+      >
         <span className="grid h-14 w-14 place-items-center rounded-full bg-[color-mix(in_oklab,var(--accent)_16%,transparent)] text-accent">
           <CheckCircle2 className="h-7 w-7" />
         </span>
@@ -65,7 +72,7 @@ export function ContactForm() {
   return (
     <form
       onSubmit={onSubmit}
-      className="rounded-2xl border border-border bg-card p-6 sm:p-8"
+      className={cn("rounded-2xl border border-border bg-card p-6 sm:p-8", className)}
     >
       {/* Honeypot: hidden from users, bots tend to fill it */}
       <div className="absolute left-[-9999px]" aria-hidden>

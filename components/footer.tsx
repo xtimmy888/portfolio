@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { Mail } from "lucide-react";
 import { profile } from "@/data/profile";
-import { GithubIcon, LinkedinIcon } from "@/components/icons";
+import { SOCIALS } from "@/components/socials";
 
 const FOOTER_LINKS = [
   { label: "About", href: "/about" },
@@ -9,13 +8,7 @@ const FOOTER_LINKS = [
   { label: "Projects", href: "/projects" },
   { label: "Skills", href: "/skills" },
   { label: "Blog", href: "/blog" },
-  { label: "Contact", href: "/contact" },
-];
-
-const SOCIALS = [
-  { label: "GitHub", href: profile.socials.github, Icon: GithubIcon },
-  { label: "LinkedIn", href: profile.socials.linkedin, Icon: LinkedinIcon },
-  { label: "Email", href: profile.socials.email, Icon: Mail },
+  { label: "Contact", href: "/#contact" },
 ];
 
 export function Footer() {
@@ -25,10 +18,7 @@ export function Footer() {
     <footer className="relative z-10 border-t border-border">
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 sm:grid-cols-2">
         <div className="max-w-sm">
-          <Link href="/" className="flex items-center gap-2.5">
-            <span className="grid h-9 w-9 place-items-center rounded-lg bg-gradient-to-br from-accent to-accent-2 font-mono text-sm font-bold text-background">
-              TZ
-            </span>
+          <Link href="/" className="flex items-center">
             <span className="text-sm font-semibold">{profile.fullName}</span>
           </Link>
           <p className="mt-4 text-sm text-muted">{profile.tagline}</p>

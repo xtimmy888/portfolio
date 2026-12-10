@@ -13,7 +13,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/projects",
     "/skills",
     "/blog",
-    "/contact",
   ].map((path) => ({
     url: `${siteUrl}${path}`,
     lastModified: now,

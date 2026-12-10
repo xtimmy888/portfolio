@@ -1,16 +1,9 @@
-import type { Metadata } from "next";
-import { CosmicPage } from "@/components/cosmic-page";
-import { Contact } from "@/components/sections/contact";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description: "Get in touch with Tahmid Zalal (Tim).",
-};
-
+/**
+ * Contact now lives on the galaxy's third (top-down) view.
+ * Old /contact links land there instead of a separate page.
+ */
 export default function ContactPage() {
-  return (
-    <CosmicPage>
-      <Contact />
-    </CosmicPage>
-  );
+  redirect("/#contact");
 }

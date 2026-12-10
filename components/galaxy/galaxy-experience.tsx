@@ -1,8 +1,13 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { ArrowRight, MapPin } from "lucide-react";
 import * as THREE from "three";
+import { profile } from "@/data/profile";
+import { SOCIALS } from "@/components/socials";
+import { GalaxyContact } from "@/components/galaxy/galaxy-contact";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
@@ -14,8 +19,10 @@ const OPTIONS: { label: string; sub: string; route: string }[] = [
   { label: "Projects", sub: "selected work", route: "/projects" },
   { label: "Skills", sub: "the stack", route: "/skills" },
   { label: "Blog", sub: "notes & posts", route: "/blog" },
-  { label: "Contact", sub: "say hello", route: "/contact" },
 ];
+
+/** Contact isn't a star or a page: it lives on the galaxy's top-down overview. */
+const CONTACT = "/contact";
 
 export function GalaxyExperience() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -38,14 +45,100 @@ export function GalaxyExperience() {
     let W = window.innerWidth;
     let H = window.innerHeight;
 
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
+    // No WebGL at all (very old GPU, or disabled): keep the site fully usable
+    // with a painted galaxy glow, the hero and the contact view; nav links
+    // open sections directly instead of diving.
+    const startWithoutWebGL = () => {
+      root.dataset.quality = "none";
+      canvas.style.display = "none";
+      root.style.background =
+        "radial-gradient(ellipse 60% 32% at 50% 74%, rgba(255,214,170,0.32), rgba(106,92,255,0.16) 45%, transparent 75%), #03040a";
+      const set = (s: string) => (root.dataset.state = s);
+      let enter: string | null = null;
+      try {
+        enter = sessionStorage.getItem("galaxyEnter");
+        sessionStorage.removeItem("galaxyEnter");
+      } catch {
+        /* ignore */
+      }
+      const hash = window.location.hash === "#contact";
+      if (hash) history.replaceState(history.state, "", window.location.pathname);
+      set(enter === "overview" || enter?.startsWith("emerge:") || hash ? "overview" : "intro");
+      const onDive = (ev: Event) => {
+        const route = (ev as CustomEvent).detail?.route as string | undefined;
+        if (route === CONTACT) set("overview");
+        else if (route) routerRef.current.push(route);
+      };
+      const onBack = () => set("intro");
+      const onWheel = (e: WheelEvent) => {
+        const sc = (e.target as HTMLElement | null)?.closest?.(".gx-scroll") as HTMLElement | null;
+        if (sc && (e.deltaY < 0 ? sc.scrollTop > 0 : sc.scrollTop + sc.clientHeight < sc.scrollHeight - 1)) return;
+        set(e.deltaY > 0 ? "overview" : "intro");
+      };
+      window.addEventListener("galaxy-dive", onDive);
+      window.addEventListener("galaxy-nav", onBack);
+      window.addEventListener("wheel", onWheel, { passive: true });
+      return () => {
+        window.removeEventListener("galaxy-dive", onDive);
+        window.removeEventListener("galaxy-nav", onBack);
+        window.removeEventListener("wheel", onWheel);
+      };
+    };
+
+    // ---- adaptive quality ---------------------------------------------------
+    // Three tiers. We start from a guess based on the device, then an FPS
+    // watchdog (in animate) steps down a tier whenever the galaxy can't hold
+    // ~40 fps, so slow laptops stay smooth and fast ones keep the full look.
+    const TIERS = [
+      { name: "high", stars: 24000, bg: 1800, size: 0.09, bloom: true, dpr: 2, halfRate: false },
+      { name: "medium", stars: 10000, bg: 1000, size: 0.12, bloom: false, dpr: 1.5, halfRate: false },
+      { name: "low", stars: 5000, bg: 500, size: 0.15, bloom: false, dpr: 1, halfRate: true },
+    ];
+    // ?quality=high|medium|low pins a tier (watchdog off); ?quality=none tests the no-WebGL view
+    const forcedName = new URLSearchParams(window.location.search).get("quality");
+    const forcedIdx = TIERS.findIndex((t) => t.name === forcedName);
+    const guessTier = () => {
+      const cores = navigator.hardwareConcurrency || 4;
+      const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
+      if (cores <= 2 || mem <= 2) return 2; // clearly weak machine
+      if (isMobile || (cores <= 4 && mem <= 4)) return 1; // phones never get bloom
+      return 0; // optimistic; the watchdog corrects it if needed
+    };
+    let tierIdx = forcedIdx >= 0 ? forcedIdx : guessTier();
+    if (forcedIdx < 0) {
+      // remember a downgrade for this visit, so coming back doesn't stutter again
+      try {
+        const saved = Number(sessionStorage.getItem("galaxyTier"));
+        if (saved > tierIdx && saved < TIERS.length) tierIdx = saved;
+      } catch {
+        /* ignore */
+      }
+    }
+
+    if (forcedName === "none") return startWithoutWebGL();
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: tierIdx < 2 });
+    } catch {
+      return startWithoutWebGL();
+    }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, TIERS[tierIdx].dpr));
     renderer.setSize(W, H);
     renderer.setClearColor(0x03040a, 1);
 
     const scene = new THREE.Scene();
     scene.fog = new THREE.FogExp2(0x03040a, 0.035);
     const camera = new THREE.PerspectiveCamera(60, W / H, 0.1, 200);
+
+    // Lens shift: in the intro the galaxy sits lower on screen so its core glows
+    // beneath the hero text; it eases back to centre for the other states.
+    const introShift = () => -H * (W < 768 ? 0.3 : 0.2);
+    let offY = introShift();
+    const applyLens = () => {
+      if (Math.abs(offY) < 0.5) camera.clearViewOffset();
+      else camera.setViewOffset(W, H, 0, offY, W, H);
+    };
+    applyLens();
 
     // soft round star texture
     const sprite = (() => {
@@ -65,8 +158,15 @@ export function GalaxyExperience() {
     const galaxy = new THREE.Group();
     scene.add(galaxy);
 
+    // Generated once at the most stars this device could show; lower tiers just
+    // draw fewer of them (setDrawRange), so switching tier is instant.
+    const starMax = isMobile ? TIERS[1].stars : TIERS[0].stars;
+    const bgMax = isMobile ? TIERS[1].bg : TIERS[0].bg;
+    const starGeo = new THREE.BufferGeometry();
+    const bgGeo = new THREE.BufferGeometry();
+    let starMat: THREE.PointsMaterial;
     {
-      const count = isMobile ? 9000 : 24000;
+      const count = starMax;
       const pos = new Float32Array(count * 3);
       const col = new Float32Array(count * 3);
       const radius = 9;
@@ -89,28 +189,24 @@ export function GalaxyExperience() {
         col[i * 3 + 1] = c.g;
         col[i * 3 + 2] = c.b;
       }
-      const g = new THREE.BufferGeometry();
+      const g = starGeo;
       g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
       g.setAttribute("color", new THREE.BufferAttribute(col, 3));
-      galaxy.add(
-        new THREE.Points(
-          g,
-          new THREE.PointsMaterial({
-            size: 0.09,
-            map: sprite,
-            alphaTest: 0.01,
-            sizeAttenuation: true,
-            depthWrite: false,
-            blending: THREE.AdditiveBlending,
-            vertexColors: true,
-            transparent: true,
-          }),
-        ),
-      );
+      starMat = new THREE.PointsMaterial({
+        size: 0.09,
+        map: sprite,
+        alphaTest: 0.01,
+        sizeAttenuation: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        vertexColors: true,
+        transparent: true,
+      });
+      galaxy.add(new THREE.Points(g, starMat));
     }
 
     {
-      const n = isMobile ? 700 : 1800;
+      const n = bgMax;
       const p = new Float32Array(n * 3);
       for (let s = 0; s < n; s++) {
         const rr = 24 + Math.random() * 40;
@@ -120,7 +216,7 @@ export function GalaxyExperience() {
         p[s * 3 + 1] = rr * Math.cos(ph);
         p[s * 3 + 2] = rr * Math.sin(ph) * Math.sin(th);
       }
-      const g = new THREE.BufferGeometry();
+      const g = bgGeo;
       g.setAttribute("position", new THREE.BufferAttribute(p, 3));
       scene.add(
         new THREE.Points(
@@ -178,9 +274,9 @@ export function GalaxyExperience() {
       routerRef.current.prefetch(o.route);
     });
 
-    // Bloom is desktop-only — on phones we skip post-processing for smooth FPS.
+    // Bloom (the soft glow) only on the "high" tier; it's the most expensive part.
     let composer: EffectComposer | null = null;
-    if (!isMobile) {
+    if (TIERS[tierIdx].bloom) {
       composer = new EffectComposer(renderer);
       composer.addPass(new RenderPass(scene, camera));
       composer.addPass(
@@ -189,6 +285,53 @@ export function GalaxyExperience() {
     }
     const render = () =>
       composer ? composer.render() : renderer.render(scene, camera);
+
+    let halfRate = false;
+    const applyTier = (i: number) => {
+      tierIdx = i;
+      const t = TIERS[i];
+      starGeo.setDrawRange(0, Math.min(t.stars, starMax));
+      bgGeo.setDrawRange(0, Math.min(t.bg, bgMax));
+      starMat.size = t.size; // slightly bigger stars keep a sparser galaxy looking full
+      // without bloom, a bigger soft core sprite fakes the glow almost for free
+      core.scale.setScalar(t.bloom ? 2.1 : 4.6);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, t.dpr));
+      renderer.setSize(W, H);
+      if (!t.bloom && composer) {
+        composer.dispose();
+        composer = null;
+      }
+      halfRate = t.halfRate; // "low" draws every other frame (~30 fps), halving GPU work
+      root.dataset.quality = t.name;
+    };
+    applyTier(tierIdx);
+
+    // FPS watchdog: after a short warm-up, add up real frame time; every 2 s of it,
+    // check the average and step down a tier if it's below 40 fps. Gaps over
+    // 0.9 s (tab switched away, laptop asleep) are skipped, not counted as slowness.
+    const wd = { time: 0, frames: 0, last: 0, born: performance.now() };
+    const watchdog = (now: number) => {
+      if (forcedIdx >= 0 || tierIdx >= TIERS.length - 1) return;
+      const gap = now - wd.last;
+      wd.last = now;
+      if (document.hidden || now - wd.born < 1500 || gap > 900) return;
+      wd.time += gap;
+      wd.frames++;
+      if (wd.time < 2000) return;
+      const fps = (wd.frames * 1000) / wd.time;
+      root.dataset.fps = String(Math.round(fps)); // last measurement, handy for debugging
+      wd.time = 0;
+      wd.frames = 0;
+      if (fps < 40) {
+        applyTier(tierIdx + 1);
+        try {
+          sessionStorage.setItem("galaxyTier", String(tierIdx));
+        } catch {
+          /* ignore */
+        }
+      }
+    };
+    let frameNo = 0;
 
     const CENTER = new THREE.Vector3(0, 0, 0);
     const A = new THREE.Vector3(0, 2.4, 10);
@@ -215,6 +358,7 @@ export function GalaxyExperience() {
     const ease_io = (t: number) =>
       t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     const ease_in = (t: number) => t * t * t;
+    const ease_out = (t: number) => 1 - Math.pow(1 - t, 3);
     const go = (
       fp: THREE.Vector3,
       tp: THREE.Vector3,
@@ -283,7 +427,21 @@ export function GalaxyExperience() {
       setState("moving");
       flatten = false;
       lock(1100);
+      // leaving contact: drop the #contact from the address bar
+      if (window.location.hash) history.replaceState(history.state, "", window.location.pathname);
       go(camera.position, B, CENTER, CENTER, 1100, ease_io, undefined, () => setState("select"));
+      nextSeg();
+    };
+    // straight to the contact view from anywhere (hero button, nav, Contact star)
+    const toContact = () => {
+      if (state === "overview") return;
+      if (state === "select") return toOverview();
+      if (busy() || state !== "intro") return;
+      setState("moving");
+      flatten = true;
+      lock(1900);
+      go(camera.position, B, CENTER, CENTER, 750, ease_io);
+      go(B, OVER, CENTER, CENTER, 1150, ease_io, undefined, () => setState("overview"));
       nextSeg();
     };
 
@@ -357,14 +515,33 @@ export function GalaxyExperience() {
     // external trigger from the nav / map cards
     const onGalaxyDive = (ev: Event) => {
       const route = (ev as CustomEvent).detail?.route as string | undefined;
+      if (route === CONTACT) return toContact();
       const idx = OPTIONS.findIndex((o) => o.route === route);
       if (idx >= 0) diveViaSelector(idx);
     };
     window.addEventListener("galaxy-dive", onGalaxyDive as EventListener);
+    // "back to the galaxy" button on the contact view
+    const onGalaxyNav = (ev: Event) => {
+      if ((ev as CustomEvent).detail?.to === "select") fromOverview();
+    };
+    window.addEventListener("galaxy-nav", onGalaxyNav as EventListener);
+    const onHash = () => {
+      if (window.location.hash !== "#contact") return;
+      history.replaceState(history.state, "", window.location.pathname);
+      toContact();
+    };
+    window.addEventListener("hashchange", onHash);
 
     // input
     const onWheel = (e: WheelEvent) => {
       if (busy() || performance.now() < navLock) return;
+      // scrolling inside the contact panels scrolls them, not the galaxy
+      const sc = (e.target as HTMLElement | null)?.closest?.(".gx-scroll") as HTMLElement | null;
+      if (sc && state === "overview") {
+        const canUp = sc.scrollTop > 0;
+        const canDown = sc.scrollTop + sc.clientHeight < sc.scrollHeight - 1;
+        if ((e.deltaY < 0 && canUp) || (e.deltaY > 0 && canDown)) return;
+      }
       if (state === "intro" && e.deltaY > 0) toSelect();
       else if (state === "select" && e.deltaY > 0) toOverview();
       else if (state === "select" && e.deltaY < 0) toIntro();
@@ -450,6 +627,7 @@ export function GalaxyExperience() {
     let raf = 0;
     const animate = () => {
       const now = performance.now();
+      watchdog(now);
       if (seg) {
         const t = Math.min(1, (now - (seg.t0 || now)) / seg.dur);
         const e = seg.ease(t);
@@ -482,10 +660,16 @@ export function GalaxyExperience() {
       }
       // fade the section markers: visible only in the selector (or the one being dived into)
       for (const an of anchors) {
-        const target = state === "select" ? 1 : state === "dive" && an === selAnchor ? 1 : 0;
+        const target =
+          state === "select" ? 1 : (state === "dive" || state === "moving") && an === selAnchor ? 1 : 0;
         an.mat.opacity += (target - an.mat.opacity) * 0.12;
       }
-      render();
+      const wantY = state === "intro" ? introShift() : 0;
+      if (offY !== wantY) {
+        offY = Math.abs(wantY - offY) < 0.5 ? wantY : offY + (wantY - offY) * 0.06;
+        applyLens();
+      }
+      if (!halfRate || (frameNo++ & 1) === 0) render();
       projectLabels();
       raf = requestAnimationFrame(animate);
     };
@@ -497,6 +681,7 @@ export function GalaxyExperience() {
       if (composer) composer.setSize(W, H);
       camera.aspect = W / H;
       camera.updateProjectionMatrix();
+      applyLens();
     };
     window.addEventListener("resize", onResize);
 
@@ -508,9 +693,62 @@ export function GalaxyExperience() {
     } catch {
       /* ignore */
     }
-    if (enter === "select") {
+    // "#contact" in the address (nav from a section, footer, old /contact links)
+    // is a one-shot instruction: use it, then strip it, so it doesn't linger in
+    // history and pull later Back / "back to the galaxy" visits onto the contact view.
+    const contactHash = window.location.hash === "#contact";
+    if (contactHash) history.replaceState(history.state, "", window.location.pathname);
+    const emergeIdx =
+      enter && enter.startsWith("emerge:")
+        ? OPTIONS.findIndex((o) => o.route === `/${enter!.slice(7)}`)
+        : -1;
+    if (emergeIdx >= 0) {
+      // Contact clicked inside a section: start inside that section's star (the
+      // white flash the dive ended on), pull back out of it, then glide down to
+      // the top-down contact view — the dive played in reverse.
+      const an = anchors[emergeIdx];
+      selAnchor = an;
+      galaxy.rotation.x = 0;
+      galaxy.updateMatrixWorld(true);
+      const sp = new THREE.Vector3();
+      an.a.getWorldPosition(sp);
+      const near = new THREE.Vector3(sp.x, sp.y + 0.3, sp.z);
+      const above = new THREE.Vector3(sp.x, 5.6, sp.z);
+      camera.position.copy(near);
+      look.copy(sp);
+      camera.lookAt(sp);
+      an.mat.opacity = 1;
+      an.star.scale.setScalar(26.9);
+      offY = 0;
+      applyLens();
+      flash.style.transition = "none";
+      flash.style.opacity = "1";
+      setState("moving");
+      flatten = true;
+      lock(2600);
+      go(near, above, sp, sp, 1100, ease_out, (e) => {
+        an.star.scale.setScalar(0.9 + (1 - e) * (1 - e) * 26);
+        flash.style.opacity = String(Math.max(0, 1 - e * 1.7));
+      });
+      go(above, OVER, sp, CENTER, 1500, ease_io, (e) => {
+        if (e > 0.35) selAnchor = null; // let the star's marker fade back
+      }, () => {
+        flash.style.transition = "";
+        setState("overview");
+      });
+      nextSeg();
+    } else if (enter === "select") {
+      // "back to the galaxy" (button or browser Back) always means the stars page
       camera.position.copy(B);
       setState("select");
+    } else if (enter === "overview" || contactHash) {
+      // arriving at /#contact (nav from another page, footer, old /contact links)
+      camera.position.copy(OVER);
+      flatten = true;
+      galaxy.rotation.x = 0;
+      offY = 0;
+      applyLens();
+      setState("overview");
     } else if (enter && enter.startsWith("dive:")) {
       const idx = OPTIONS.findIndex((o) => o.route === `/${enter!.slice(5)}`);
       setState("intro");
@@ -531,6 +769,8 @@ export function GalaxyExperience() {
       window.removeEventListener("pointerleave", onUp);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("galaxy-dive", onGalaxyDive as EventListener);
+      window.removeEventListener("galaxy-nav", onGalaxyNav as EventListener);
+      window.removeEventListener("hashchange", onHash);
       labelEls.forEach((el) => {
         const h = (el as HTMLElement & { _h?: EventListener })._h;
         if (h) el.removeEventListener("click", h);
@@ -551,30 +791,107 @@ export function GalaxyExperience() {
     >
       <canvas className="absolute inset-0 block h-full w-full" />
 
-      {/* intro — name + description, lifted above the core for legibility */}
+      {/* intro — hero: who I am at a glance; the galaxy core glows beneath it */}
       <div className="gx-ui pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-700 group-data-[state=intro]:opacity-100">
-        <div className="absolute inset-x-0 top-[17vh] flex flex-col items-center px-5 text-center">
-          <h1 className="text-[clamp(46px,9vw,98px)] font-bold leading-none tracking-tight text-white [text-shadow:0_2px_44px_rgba(0,0,0,0.9)]">
-            Tahmid Zalal
-          </h1>
-          <p className="mt-4 font-mono text-[15px] tracking-wide text-white/90 [text-shadow:0_2px_22px_rgba(0,0,0,0.95)]">
-            CS · Physics · Machine Learning
-          </p>
+        {/* soft fade so the text reads cleanly over the stars */}
+        <div
+          aria-hidden
+          className="absolute inset-0 bg-[linear-gradient(180deg,rgba(3,4,10,0.78)_0%,rgba(3,4,10,0.4)_45%,transparent_68%)] md:bg-[linear-gradient(90deg,rgba(3,4,10,0.82)_0%,rgba(3,4,10,0.45)_42%,transparent_66%)]"
+        />
+
+        <div className="absolute inset-x-0 top-[11vh] mx-auto flex max-w-6xl flex-col-reverse items-center gap-6 px-6 md:top-[15vh] md:flex-row md:justify-between md:gap-12">
+          <div className="text-center md:text-left">
+            <h1 className="text-[clamp(44px,7vw,88px)] font-bold leading-none tracking-tight text-white [text-shadow:0_2px_44px_rgba(0,0,0,0.9)]">
+              {profile.name}{" "}
+              <span className="whitespace-nowrap text-[0.42em] font-medium tracking-normal text-white/60">
+                ({profile.nickname})
+              </span>
+            </h1>
+            <p className="mt-5 text-lg font-medium text-white sm:text-xl [text-shadow:0_2px_22px_rgba(0,0,0,0.95)]">
+              {profile.headline}
+            </p>
+            <p className="mt-2 font-mono text-[13px] tracking-wide text-[#9fdcff] sm:text-[15px] [text-shadow:0_2px_22px_rgba(0,0,0,0.95)]">
+              {profile.focus.join(" · ")}
+            </p>
+            <p className="mt-3 inline-flex items-center gap-1.5 text-sm text-white/70">
+              <MapPin className="h-4 w-4 text-[#4cc9f0]" aria-hidden />
+              {profile.location}
+            </p>
+
+            <div className="pointer-events-none mt-7 flex flex-wrap justify-center gap-2 sm:gap-3 group-data-[state=intro]:pointer-events-auto md:justify-start">
+              <button
+                onClick={() => dive("/projects")}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#4cc9f0] px-3.5 py-2.5 text-sm font-semibold sm:px-5 sm:py-3 text-[#04050d] transition-colors hover:bg-[#7dd8f5]"
+              >
+                View Projects
+                <ArrowRight className="h-4 w-4" aria-hidden />
+              </button>
+              <button
+                onClick={() => dive("/contact")}
+                className="inline-flex cursor-pointer items-center rounded-xl border border-white/20 bg-[#070b16]/55 px-3.5 py-2.5 text-sm font-medium text-white sm:px-5 sm:py-3 backdrop-blur-sm transition-colors hover:border-[#8fd6ff]/60"
+              >
+                Contact
+              </button>
+            </div>
+
+            {/* socials — inline on mobile, bottom-left corner on desktop */}
+            <div className="pointer-events-none mt-5 flex justify-center gap-3 group-data-[state=intro]:pointer-events-auto md:hidden">
+              {SOCIALS.map(({ label, href, Icon }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target={href.startsWith("http") ? "_blank" : undefined}
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#070b16]/60 text-white/75"
+                >
+                  <Icon className="h-[18px] w-[18px]" />
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <Image
+            src="/me.jpg"
+            alt={`Portrait of ${profile.name}`}
+            width={750}
+            height={1000}
+            loading="eager"
+            className="h-28 w-28 shrink-0 rounded-full object-cover object-top ring-2 ring-[#4cc9f0]/45 shadow-[0_0_50px_-8px_rgba(76,201,240,0.45)] md:aspect-[4/5] md:h-auto md:w-[clamp(200px,19vw,270px)] md:rounded-2xl md:ring-1"
+          />
         </div>
+
+        <div className="pointer-events-none absolute bottom-8 left-8 hidden flex-col items-center gap-3 group-data-[state=intro]:pointer-events-auto md:flex">
+          {SOCIALS.map(({ label, href, Icon }) => (
+            <a
+              key={label}
+              href={href}
+              target={href.startsWith("http") ? "_blank" : undefined}
+              rel="noopener noreferrer"
+              aria-label={label}
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#070b16]/60 text-white/70 backdrop-blur-sm transition-colors hover:border-[#8fd6ff]/60 hover:text-white"
+            >
+              <Icon className="h-[18px] w-[18px]" />
+            </a>
+          ))}
+          <span aria-hidden className="h-14 w-px bg-white/20" />
+        </div>
+
         <button
           onClick={() => window.dispatchEvent(new WheelEvent("wheel", { deltaY: 1 }))}
-          className="pointer-events-auto absolute bottom-14 left-1/2 flex -translate-x-1/2 cursor-pointer flex-col items-center gap-2 text-white/75"
+          className="pointer-events-none absolute bottom-14 left-1/2 flex -translate-x-1/2 cursor-pointer flex-col items-center gap-2 text-white/75 group-data-[state=intro]:pointer-events-auto"
         >
           <span className="relative h-[34px] w-[22px] rounded-xl border border-white/40">
             <span className="gx-dot absolute left-1/2 top-1.5 h-1.5 w-[3px] -translate-x-1/2 rounded bg-[#8fd6ff]" />
           </span>
           <span className="font-mono text-[11px] tracking-[0.2em]">SCROLL TO EXPLORE</span>
+          <span className="-mt-1 font-mono text-[10px] tracking-[0.2em] text-white/50 group-data-[quality=none]:hidden">DRAG TO SPIN</span>
         </button>
       </div>
 
       {/* select hint */}
       <div className="gx-ui pointer-events-none absolute bottom-7 left-1/2 -translate-x-1/2 text-center font-mono text-[12px] tracking-[0.1em] text-white/65 opacity-0 transition-opacity duration-500 group-data-[state=select]:opacity-100">
-        drag to spin · tap a star to enter · scroll or swipe for the overview
+        drag to spin · tap a star to enter · scroll down to get in touch
       </div>
 
       {/* option labels (positioned by JS) */}
@@ -589,21 +906,8 @@ export function GalaxyExperience() {
         ))}
       </div>
 
-      {/* overview — clean top-down map, section links only */}
-      <div className="gx-ui pointer-events-none absolute inset-0 flex items-end justify-center px-5 pb-[13vh] opacity-0 transition-opacity duration-700 group-data-[state=overview]:pointer-events-auto group-data-[state=overview]:opacity-100">
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-          {OPTIONS.map((o) => (
-            <button
-              key={o.route}
-              onClick={() => dive(o.route)}
-              className="min-w-[130px] rounded-xl border border-white/12 bg-[#070b16]/75 px-4 py-3 text-left backdrop-blur-sm transition-colors hover:border-[#8fd6ff]/60"
-            >
-              <div className="text-sm font-semibold text-white">{o.label}</div>
-              <div className="font-mono text-[11px] text-white/55">{o.sub}</div>
-            </button>
-          ))}
-        </div>
-      </div>
+      {/* overview — top-down galaxy with the contact panels either side */}
+      <GalaxyContact />
 
       {/* dive flash */}
       <div className="gx-flash pointer-events-none absolute inset-0 z-[5] opacity-0 transition-opacity duration-500 [background:radial-gradient(circle_at_50%_50%,#fff_0%,#cfe0ff_25%,#6a5cff_60%,#03040a_100%)]" />

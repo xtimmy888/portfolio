@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -28,34 +28,60 @@ export function Nav() {
     setOpen(false);
   }, [pathname]);
 
+  // Browser Back from a section to the galaxy: land on the star selector
+  // (page 2), like the "back to the galaxy" button, instead of the hero.
+  const pathRef = useRef(pathname);
+  useEffect(() => {
+    pathRef.current = pathname;
+  }, [pathname]);
+  useEffect(() => {
+    const onPop = () => {
+      if (window.location.pathname === "/" && pathRef.current !== "/") {
+        try {
+          sessionStorage.setItem("galaxyEnter", "select");
+        } catch {
+          /* ignore */
+        }
+      }
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
   const isActive = (href: string) => pathname.startsWith(href);
 
-  // Fly through the galaxy into the chosen section, then open it.
+  // On the galaxy home page: fly into the chosen section's star, then open it.
+  // Already inside a section: switch straight to the other section (no galaxy detour).
   const dive = (href: string) => {
     setOpen(false);
     if (pathname === "/") {
       window.dispatchEvent(
         new CustomEvent("galaxy-dive", { detail: { route: href } }),
       );
-    } else {
+    } else if (href === "/contact") {
+      // contact lives on the galaxy's overview view, not its own page.
+      // From a section, fly back out of that section's star on the way there.
+      const section = pathname.split("/")[1];
       try {
-        sessionStorage.setItem("galaxyEnter", `dive:${href.replace("/", "")}`);
+        sessionStorage.setItem("galaxyEnter", section ? `emerge:${section}` : "overview");
       } catch {
         /* ignore */
       }
-      router.push("/");
+      router.push("/#contact");
+    } else if (pathname === href) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      router.push(href);
     }
   };
 
   return (
     <header className="fixed inset-x-0 top-0 z-50">
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-        <Link href="/" className="flex items-center gap-2.5" aria-label="Home (galaxy)">
-          <span className="grid h-9 w-9 place-items-center rounded-lg bg-gradient-to-br from-accent to-accent-2 font-mono text-sm font-bold text-[#04050d]">
-            TZ
-          </span>
-          <span className={cn("text-sm font-semibold tracking-tight text-white", shadow)}>
-            {profile.name}
+        <Link href="/" className="flex items-center" aria-label="Home (galaxy)">
+          <span className={cn("text-[15px] font-semibold tracking-tight text-white", shadow)}>
+            {profile.name}{" "}
+            <span className="font-medium text-white/60">({profile.nickname})</span>
           </span>
         </Link>
 
