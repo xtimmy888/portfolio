@@ -35,6 +35,59 @@ const githubProfile = profile.socials.github;
 
 export const projects: Project[] = [
   {
+    slug: "backtest-visualizer-screener-build",
+    title: "MQS Backtest Visualizer — Stock Screener & No-Code Strategy Builder",
+    tagline:
+      "Full-stack features for the Quant Society's web app: a live Stock Screener and the backend for building strategies without code.",
+    category: "Full-Stack / Data Engineering",
+    period: "Oct 2026 – Nov 2026",
+    featured: true,
+    summary:
+      "Built features end to end in the MUN Quant Society's Backtest Visualizer, a React + FastAPI web app that lets members run backtests and read the results without touching the trading code.",
+    problem:
+      "Members wanted to screen stocks and build trading strategies from the browser. That needed live market data the app didn't serve yet, indicators the engine and the chart would agree on, and saved strategies that actually traded the tickers their author picked (every saved strategy was stuck on AAPL and MSFT).",
+    approach: [
+      "Stock Screener (frontend): built the page on the dashboard watchlist in React and TypeScript, with a watchlist table, a details panel and a trend chart, using TanStack Query for data fetching and Vitest tests for the page, the data model and the API layer.",
+      "Stock Screener (backend): added a FastAPI market-data endpoint that serves live quotes from the Financial Modeling Prep (FMP) API, with its own unit tests.",
+      "Strategy Builder indicators: taught the backtest engine to read nine technical indicators (SMA, EMA, RSI, ADX and more) from FMP, with long histories fetched in chunks, a warm-up window so values settle, and stale or missing days skipped instead of traded on.",
+      "Strategy Builder chart: added endpoints that serve indicator lines and the list of supported indicators to the Build chart, sign-in protected and cached, with clear 404/422/503 errors.",
+      "Saved strategies: let a strategy trade the tickers its author chose. Tickers are normalized, checked against FMP's symbol lookup before anything is stored, and an unknown symbol returns one readable error.",
+    ],
+    results: [
+      "Indicator values matched the engine's own SMA, EMA and RSI exactly on real NVDA data (689 days), and the chart line matched what a live backtest traded on (437 days).",
+      "Added 60+ backend unit tests across the features, with the full suite (1,470 tests) passing in CI's configuration.",
+      "Shipped a working Stock Screener in the app's dashboard.",
+    ],
+    stack: [
+      "React",
+      "TypeScript",
+      "TanStack Query",
+      "Vitest",
+      "Python",
+      "FastAPI",
+      "PostgreSQL",
+      "pytest",
+      "FMP API",
+    ],
+    metrics: [
+      { label: "Technical indicators", value: "9" },
+      { label: "New backend tests", value: "60", suffix: "+" },
+      { label: "Days matched exactly", value: "689" },
+    ],
+    links: [
+      {
+        label: "Backend",
+        href: "https://github.com/MUNQuantSociety/mqs-backtest-visualizer",
+        type: "github",
+      },
+      {
+        label: "Frontend",
+        href: "https://github.com/MUNQuantSociety/Backtest_Visualiser_FE",
+        type: "github",
+      },
+    ],
+  },
+  {
     slug: "quant-backtesting-engine",
     title: "Quant Backtesting Engine",
     tagline:
@@ -110,37 +163,47 @@ export const projects: Project[] = [
   },
   {
     slug: "gromacs-molecular-dynamics",
-    title: "GROMACS Molecular Dynamics — Ubiquitin",
-    tagline: "All-atom MD simulation of ubiquitin (1UBQ) on an HPC cluster.",
-    category: "Computational Chemistry / HPC",
-    period: "Jan 2026 – Present",
+    title: "Automated Molecular Dynamics Pipeline — GROMACS, Python & HPC",
+    tagline:
+      "All-atom MD simulation of ubiquitin (1UBQ), turned from manual terminal work into an automated, reproducible HPC pipeline.",
+    category: "Scientific Computing / HPC Automation",
+    period: "Jan 2026 – Aug 2026",
     featured: true,
     summary:
-      "A full molecular-dynamics workflow studying the structural stability of ubiquitin, run end-to-end on the Narval HPC cluster.",
+      "A full molecular-dynamics workflow studying the structural stability of ubiquitin on the Narval HPC cluster, which I then automated with Python, Bash and Slurm so a run no longer depends on typing dozens of commands by hand.",
     problem:
-      "Characterize the structural stability of ubiquitin through an all-atom molecular dynamics simulation and reproducible trajectory analysis.",
+      "Characterize the structural stability of ubiquitin through all-atom molecular dynamics. The original workflow meant manually running many GROMACS commands, editing parameter files and submitting each HPC job by hand: slow, error-prone and hard to reproduce.",
     approach: [
-      "Set up a CHARMM36/TIP3P protein–water–ion system for ubiquitin (PDB 1UBQ).",
-      "Ran the full pipeline on the Narval HPC cluster: preparation, energy minimization, NVT/NPT equilibration, production MD via Slurm, with checkpoint recovery.",
+      "Set up a CHARMM36/TIP3P protein–water–ion system for ubiquitin (PDB 1UBQ), with PME electrostatics.",
+      "Ran the full pipeline on the Narval HPC cluster: preparation, energy minimization, NVT/NPT equilibration and production MD via Slurm, with checkpoint recovery.",
+      "Automated system preparation (pdb2gmx, editconf, solvate, grompp, genion) from a Python/Jupyter workflow with centralized configuration and reusable helpers that run commands, wrap GROMACS calls and check required input files before each step.",
+      "Generated the .mdp parameter files for every stage (ions, minimization, NVT, NPT, production) from code, so every run uses consistent settings.",
+      "Chained the HPC stages with Slurm job dependencies (sbatch --dependency=afterok), so each stage starts only after the previous one succeeds.",
+      "Explored interactive selection in Jupyter (prompts and option menus) so researchers keep control of scientific choices such as force field, water model and ion groups, instead of having them hard-coded.",
       "Analyzed trajectories with Python (NumPy, pandas, Matplotlib/Seaborn) and GROMACS tools.",
     ],
     results: [
       "Quantified RMSD, RMSF, and H-bond stability trends across 251 simulation frames.",
+      "Turned a manual, command-by-command process into a structured, dependency-driven pipeline that is easier to rerun and reproduce.",
       "Produced a reproducible MD workflow reusable for further computational-chemistry research.",
     ],
     stack: [
       "GROMACS",
       "Python",
+      "Jupyter",
+      "Bash",
+      "Slurm",
       "NumPy",
       "pandas",
       "Matplotlib",
       "Seaborn",
-      "Slurm",
       "Linux",
+      "Narval HPC",
     ],
     metrics: [
       { label: "Trajectory frames", value: "251" },
       { label: "Protein (PDB)", value: "1UBQ" },
+      { label: "Chained HPC stages", value: "4" },
     ],
   },
   {
@@ -172,39 +235,140 @@ export const projects: Project[] = [
   },
   {
     slug: "rpmc-quant-portfolio",
-    title: "RPMC Quant Portfolio System",
+    title: "Rotman Portfolio Management Competition",
     tagline:
-      "Research & backtesting system for the Rotman Portfolio Management Competition.",
+      "Strategy research and backtesting for a national student portfolio competition.",
     category: "Quantitative Finance",
-    period: "Nov 2025 – Present",
+    period: "Nov 2025 – Mar 2026",
     featured: false,
     summary:
-      "End-to-end research and portfolio-construction pipeline that tests signals and auto-generates risk and attribution reports for competition decisions.",
+      "Contributed financial analysis and trading-strategy research to our team's entry, backtesting strategies across stocks to find the best risk-adjusted returns.",
     problem:
-      "The Rotman Portfolio Management Competition needed a repeatable way to research signals and construct a risk-aware portfolio under clear constraints.",
+      "Before committing to a strategy, the team needed evidence of which ideas held up on historical data once risk was taken into account, not just which ones had the highest raw returns.",
     approach: [
-      "Designed a research & backtesting pipeline in Python (pandas, NumPy, yfinance/Stooq) to test stock/ETF signals — momentum, mean reversion, and factor screens.",
-      "Built portfolio risk/positioning logic (position & cash limits, volatility targets, exposure checks) using vectorbt/Backtrader, scikit-learn, and PyPortfolioOpt.",
-      "Auto-generated equity-curve, rolling-Sharpe, and attribution reports with Matplotlib/Plotly and SQL.",
+      "Analyzed stocks and candidate trading strategies for the team's portfolio.",
+      "Backtested strategies on historical stock data to see how each would have performed.",
+      "Compared strategies on risk-adjusted performance, tuning toward the strongest Sharpe ratio rather than the highest raw return.",
     ],
     results: [
-      "Enabled consistent signal comparison via Sharpe, max drawdown, and turnover.",
-      "Automated reporting to support faster, evidence-based competition decisions.",
+      "Gave the team a like-for-like, risk-adjusted comparison of strategies to inform portfolio decisions.",
+      "Worked through the full strategy loop over five months: idea, backtest, evaluation and decision.",
+    ],
+    stack: ["Python", "pandas", "NumPy"],
+  },
+  {
+    slug: "medical-datathon-2026",
+    title: "National Canadian Medical Datathon 2026",
+    tagline:
+      "2nd place at Memorial: an XGBoost model on medical data with a Flask front end.",
+    category: "Machine Learning / Healthcare",
+    period: "Mar 2026",
+    featured: false,
+    summary:
+      "A weekend team project: we trained an XGBoost model on medical data and built a Flask interface so a user could get predictions, placing second at Memorial.",
+    problem:
+      "In a two-day datathon (March 7–8, 2026), teams had to turn a medical dataset into a working, usable model, not just a notebook score.",
+    approach: [
+      "Prepared the medical data and trained an XGBoost model as a team.",
+      "Built a Flask web interface so a user could enter inputs and see the model's prediction.",
+    ],
+    results: ["Placed 2nd at the Memorial University site."],
+    stack: ["Python", "XGBoost", "Flask"],
+    metrics: [
+      { label: "Placement at MUN", value: "2nd" },
+      { label: "Days", value: "2" },
+    ],
+  },
+  {
+    slug: "ibm-watsonx-hackathon",
+    title: "IBM watsonx Hackathon Prototype",
+    tagline:
+      "A team AI prototype built in a short sprint with IBM watsonx, Streamlit and Plotly.",
+    category: "AI / Prototyping",
+    period: "May 2026",
+    featured: false,
+    summary:
+      "Built a working AI prototype with a team at Memorial's IBM watsonx Hackathon, using watsonx for the AI and Streamlit with Plotly for the interface.",
+    problem:
+      "Hackathon format: go from an idea to a demo-ready AI prototype with a team in a short, fixed time.",
+    approach: [
+      "Used IBM watsonx as the AI engine behind the prototype.",
+      "Built the interactive front end in Streamlit, with Plotly charts to present results.",
+    ],
+    results: ["Delivered a working team prototype within the hackathon window."],
+    stack: ["Python", "IBM watsonx", "Streamlit", "Plotly"],
+  },
+  {
+    slug: "car-insurance-claim-prediction",
+    title: "Car Insurance Claim Prediction",
+    tagline:
+      "Predicting which policyholders file a claim, from messy real-world data to four compared models.",
+    category: "Machine Learning",
+    period: "Jul 2025",
+    featured: false,
+    summary:
+      "A personal project with a friend: cleaned a ~10,000-row car insurance dataset, handled a 75/25 class imbalance, and compared KNN, SVM, a neural network and a random forest for predicting claims.",
+    problem:
+      "Given a policyholder's profile (age, income, driving record, car value, past claims), predict whether they will file a claim. The data was messy (dollar amounts stored as text, missing values, outliers) and only about a quarter of policyholders had claimed.",
+    approach: [
+      "Cleaned the data: converted currency text to numbers, filled missing values (mean for numeric columns, sampling from the observed distribution for occupation), removed about 1,000 outliers, and turned past-claim amounts into a claimed / not-claimed flag.",
+      "One-hot encoded the categorical features and split the data with stratification so the test set kept the real class balance.",
+      "Balanced only the training set with SMOTE oversampling, then standardized the features.",
+      "Tuned KNN and SVM with grid search, and trained a Keras neural network (two dense layers with dropout) and a random forest for comparison.",
+      "Evaluated each model with confusion matrices and per-class precision and recall, not just accuracy.",
+    ],
+    results: [
+      "The neural network did best at 79% accuracy, ahead of SVM (74%) and KNN (72%).",
+      "Per-class metrics showed the real difficulty: claims were caught far less reliably than non-claims (F1 of 0.49 vs 0.86), which overall accuracy alone would have hidden.",
     ],
     stack: [
       "Python",
       "pandas",
-      "NumPy",
-      "vectorbt",
-      "PyPortfolioOpt",
-      "Plotly",
-      "SQL",
+      "scikit-learn",
+      "imbalanced-learn",
+      "TensorFlow / Keras",
+      "Matplotlib",
+      "Seaborn",
     ],
     metrics: [
-      { label: "Signal families", value: "3" },
-      { label: "Reports", value: "Automated" },
+      { label: "Best accuracy (neural network)", value: "79", suffix: "%" },
+      { label: "Models compared", value: "4" },
+      { label: "Policyholders", value: "10", suffix: "k" },
     ],
-    links: [{ label: "GitHub", href: githubProfile, type: "github" }],
+  },
+  {
+    slug: "iris-flowers-ml",
+    title: "Iris Flower Classification — KNN, K-Means & a Neural Network from Scratch",
+    tagline:
+      "Classic ML on the Iris dataset, including a neural network written by hand in NumPy.",
+    category: "Machine Learning",
+    period: "May 2025",
+    featured: false,
+    summary:
+      "A personal project with a friend to learn ML fundamentals properly: a tuned KNN classifier, k-means clustering, and a three-layer neural network built from scratch with hand-written backpropagation.",
+    problem:
+      "Use a small, well-understood dataset to learn how classification, clustering and neural networks actually work, rather than only calling library functions.",
+    approach: [
+      "Split the data with stratification, standardized the features, and trained a KNN classifier, then tuned it with grid search.",
+      "Clustered the flowers with k-means and used the elbow method to choose the number of clusters, which came out as 3, matching the three species.",
+      "Built a three-layer neural network in NumPy from scratch: forward pass with ReLU and a numerically stable softmax, backpropagation written by hand, and gradient-descent training.",
+    ],
+    results: [
+      "KNN went from 93.3% to 96.7% test accuracy after tuning.",
+      "The from-scratch neural network also reached 96.7% test accuracy.",
+    ],
+    stack: ["Python", "NumPy", "pandas", "scikit-learn", "Matplotlib"],
+    metrics: [
+      { label: "Test accuracy", value: "96.7", suffix: "%" },
+      { label: "Layers built by hand", value: "3" },
+    ],
+    links: [
+      {
+        label: "GitHub",
+        href: "https://github.com/xtimmy888/Machine-learning-iris-flowers",
+        type: "github",
+      },
+    ],
   },
 ];
 

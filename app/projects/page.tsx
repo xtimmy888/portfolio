@@ -18,7 +18,7 @@ export default function ProjectsPage() {
       <SectionHeading
         eyebrow="Projects"
         title="All projects"
-        description="A deeper look at the systems I've built across quant research, computational science, and ML. Click any card for the full case study."
+        description="Software, data and research work, from full-stack features and HPC pipelines to machine learning, competitions and personal projects. Click any card to see the problem, how I solved it and what came out of it."
       />
 
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

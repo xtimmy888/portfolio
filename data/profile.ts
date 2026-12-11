@@ -8,7 +8,7 @@ export const profile = {
   fullName: "Tahmid Zalal (Tim)",
   title: "CS + Physics Graduate",
   /** Hero: the line under your name. */
-  headline: "CS + Physics Graduate @ Memorial University",
+  headline: "Computer Science & Physics Graduate @ Memorial University",
   /** Hero: what you do, shown as a dot-separated line. */
   focus: ["Data Engineering", "Data Science & Analytics", "Software Development"],
   /** Rotated through in the hero. */

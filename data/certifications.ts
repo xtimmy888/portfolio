@@ -10,33 +10,32 @@ export type Credential = {
 };
 
 /**
- * Achievements, awards, and certifications.
- * The first entries are real (from research & competition work). Replace the
- * placeholder card(s) with your own certs (AWS, Google, Coursera, etc.).
+ * Awards, achievements and (later) certifications, shown on the About page.
+ * To add a certification (e.g. AWS), add an entry with type: "certification".
  */
 export const certifications: Credential[] = [
   {
-    title: "RK45 ODE Solver — ML Step-Rejection Research Paper (Draft)",
-    issuer: "MUN — Mathematics & Statistics",
-    date: "2026",
-    type: "achievement",
+    title: "National Canadian Medical Datathon 2026 — 2nd Place (Memorial University)",
+    issuer: "National Canadian Medical Datathon",
+    date: "Mar 2026",
+    type: "award",
     description:
-      "Authored a structured research-paper draft on predicting rejected adaptive ODE-solver steps with XGBoost (0.916 PR-AUC).",
+      "Placed second at Memorial with a team project: an XGBoost model on medical data, with a Flask interface to put predictions in front of users.",
   },
   {
-    title: "Rotman Portfolio Management Competition 2025–2026",
-    issuer: "Rotman School of Management",
-    date: "2025–2026",
-    type: "achievement",
+    title: "IUGS Entrance Scholarship for Undergraduate Students",
+    issuer: "Memorial University of Newfoundland",
+    date: "2021–22",
+    type: "award",
     description:
-      "Built the team's quantitative research and portfolio backtesting system for the national competition.",
+      "Entrance scholarship awarded by Memorial University to incoming international undergraduate students.",
   },
   {
-    title: "Add your certifications here",
-    issuer: "e.g. AWS, Google Cloud, Coursera, DataCamp",
-    type: "certification",
-    placeholder: true,
+    title: "Cambridge International A Levels — A* in Physics, Chemistry, Mathematics & IT",
+    issuer: "Cambridge Assessment International Education (CAIE)",
+    date: "2020",
+    type: "award",
     description:
-      "Edit data/certifications.ts to list certifications, awards, hackathon results, or honors.",
+      "Top grade (A*) in all four A Level subjects: Physics, Chemistry, Mathematics and Information Technology.",
   },
 ];

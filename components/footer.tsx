@@ -21,8 +21,7 @@ export function Footer() {
           <Link href="/" className="flex items-center">
             <span className="text-sm font-semibold">{profile.fullName}</span>
           </Link>
-          <p className="mt-4 text-sm text-muted">{profile.tagline}</p>
-          <div className="mt-5 flex items-center gap-3">
+          <div className="mt-4 flex items-center gap-3">
             {SOCIALS.map(({ label, href, Icon }) => (
               <a
                 key={label}

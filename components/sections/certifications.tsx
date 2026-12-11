@@ -14,8 +14,8 @@ export function Certifications() {
     <Section id="certifications">
       <SectionHeading
         eyebrow="Achievements"
-        title="Certifications & Awards"
-        description="Research output, competitions, and credentials."
+        title="Awards & Achievements"
+        description="Scholarships, academic results, competitions and hackathons."
       />
 
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
