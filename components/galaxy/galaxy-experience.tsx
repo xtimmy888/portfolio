@@ -706,15 +706,18 @@ export function GalaxyExperience() {
     // history and pull later Back / "back to the galaxy" visits onto the contact view.
     const contactHash = window.location.hash === "#contact";
     if (contactHash) history.replaceState(history.state, "", window.location.pathname);
-    const emergeIdx =
-      enter && enter.startsWith("emerge:")
-        ? OPTIONS.findIndex((o) => o.route === `/${enter!.slice(7)}`)
+    // "emerge:<section>"  = Contact clicked inside a section → out of its star, on to the contact view
+    // "back:<section>"    = "back to the galaxy" / browser Back → out of its star, settle on the selector
+    const starIdx = (prefix: string) =>
+      enter && enter.startsWith(prefix)
+        ? OPTIONS.findIndex((o) => o.route === `/${enter!.slice(prefix.length)}`)
         : -1;
-    if (emergeIdx >= 0) {
-      // Contact clicked inside a section: start inside that section's star (the
-      // white flash the dive ended on), pull back out of it, then glide down to
-      // the top-down contact view — the dive played in reverse.
-      const an = anchors[emergeIdx];
+    const emergeIdx = starIdx("emerge:");
+    const backIdx = starIdx("back:");
+    // Common opening for both: start inside the star (the white flash the dive
+    // ended on) and pull straight back out of it, high above the star.
+    const pullOutOfStar = (idx: number, total: number) => {
+      const an = anchors[idx];
       selAnchor = an;
       galaxy.rotation.x = 0;
       galaxy.updateMatrixWorld(true);
@@ -733,11 +736,30 @@ export function GalaxyExperience() {
       flash.style.opacity = "1";
       setState("moving");
       flatten = true;
-      lock(2600);
+      lock(total);
       go(near, above, sp, sp, 1100, ease_out, (e) => {
         an.star.scale.setScalar(0.9 + (1 - e) * (1 - e) * 26);
         flash.style.opacity = String(Math.max(0, 1 - e * 1.7));
       });
+      return { an, sp, above };
+    };
+    if (backIdx >= 0) {
+      // the dive in reverse: out of the star, rise and swing back to the
+      // star-selector view (page 2), the section's star still marked.
+      const { sp, above } = pullOutOfStar(backIdx, 2900);
+      go(above, B, sp, CENTER, 1800, ease_io, (e) => {
+        if (e > 0.25) flatten = false; // hand the tilt back as we arrive
+      }, () => {
+        flash.style.transition = "";
+        selAnchor = null;
+        setState("select");
+      });
+      nextSeg();
+    } else if (emergeIdx >= 0) {
+      // Contact clicked inside a section: start inside that section's star (the
+      // white flash the dive ended on), pull back out of it, then glide down to
+      // the top-down contact view — the dive played in reverse.
+      const { sp, above } = pullOutOfStar(emergeIdx, 2600);
       go(above, OVER, sp, CENTER, 1500, ease_io, (e) => {
         if (e > 0.35) selAnchor = null; // let the star's marker fade back
       }, () => {
@@ -745,7 +767,7 @@ export function GalaxyExperience() {
         setState("overview");
       });
       nextSeg();
-    } else if (enter === "select") {
+    } else if (enter === "select" || enter?.startsWith("back:")) {
       // "back to the galaxy" (button or browser Back) always means the stars page
       camera.position.copy(B);
       setState("select");

@@ -1,14 +1,19 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
-/** Returns to the galaxy home in the selector state (page 2), not the intro. */
+/**
+ * Returns to the galaxy home on the star selector (page 2), not the intro,
+ * playing the zoom-out of the current section's star on the way.
+ */
 export function BackToGalaxy() {
   const router = useRouter();
+  const pathname = usePathname();
   const go = () => {
+    const section = pathname.split("/")[1];
     try {
-      sessionStorage.setItem("galaxyEnter", "select");
+      sessionStorage.setItem("galaxyEnter", section ? `back:${section}` : "select");
     } catch {
       /* ignore */
     }

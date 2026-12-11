@@ -37,8 +37,9 @@ export function Nav() {
   useEffect(() => {
     const onPop = () => {
       if (window.location.pathname === "/" && pathRef.current !== "/") {
+        const section = pathRef.current.split("/")[1];
         try {
-          sessionStorage.setItem("galaxyEnter", "select");
+          sessionStorage.setItem("galaxyEnter", section ? `back:${section}` : "select");
         } catch {
           /* ignore */
         }
