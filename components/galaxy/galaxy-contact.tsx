@@ -29,7 +29,8 @@ export function GalaxyContact() {
   return (
     // `dark` forces the dark theme tokens here, whatever the site theme is
     <div className="gx-ui dark pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-700 group-data-[state=overview]:opacity-100">
-      <div className="gx-scroll absolute inset-0 overflow-y-auto overscroll-contain">
+      {/* touch-pan-y: the contact panels still scroll with a finger on phones */}
+      <div className="gx-scroll absolute inset-0 touch-pan-y overflow-y-auto overscroll-contain">
         <div className="mx-auto flex min-h-full max-w-7xl flex-col items-center justify-center gap-5 px-5 pb-8 pt-24 lg:flex-row lg:justify-between lg:gap-10 lg:px-10 lg:pb-20 lg:pt-20">
           {/* left: who + how to reach me */}
           <section className={`${live} ${glass} w-full max-w-md p-6 sm:p-7 lg:w-[clamp(300px,27vw,380px)]`}>

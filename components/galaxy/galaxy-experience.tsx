@@ -549,7 +549,10 @@ export function GalaxyExperience() {
     };
     const onDown = (e: PointerEvent) => {
       const t = e.target as HTMLElement;
-      if (t && t.closest && t.closest(".gx-ui")) return;
+      // Mouse: don't start a drag from buttons/links. Touch: a swipe may start
+      // anywhere (e.g. on the hero buttons) except inside the scrolling contact panels.
+      const blocker = e.pointerType === "touch" ? ".gx-scroll" : ".gx-ui";
+      if (t && t.closest && t.closest(blocker)) return;
       if (state !== "select" && state !== "intro" && state !== "overview") return;
       dragging = true;
       isTouch = e.pointerType === "touch";
@@ -576,12 +579,16 @@ export function GalaxyExperience() {
       lastY = e.clientY;
     };
     const onUp = (e: PointerEvent) => {
-      // touch: a quick vertical swipe moves between intro / selector / overview
+      // touch: a vertical swipe moves between intro / selector / overview.
+      // On "pointercancel" the event's position can be stale, so use the last move.
       if (dragging && isTouch) {
-        const tdx = e.clientX - downX;
-        const tdy = e.clientY - downY;
+        const endX = e.type === "pointercancel" ? lastX : e.clientX;
+        const endY = e.type === "pointercancel" ? lastY : e.clientY;
+        const tdx = endX - downX;
+        const tdy = endY - downY;
         const tdt = performance.now() - downT;
-        if (Math.abs(tdy) > 55 && Math.abs(tdy) > Math.abs(tdx) && tdt < 700) {
+        const vertical = Math.abs(tdy) > 40 && Math.abs(tdy) > Math.abs(tdx) * 1.2;
+        if (vertical && (tdt < 1000 || Math.abs(tdy) > 140)) {
           if (tdy < 0) {
             if (state === "intro") toSelect();
             else if (state === "select") toOverview();
@@ -598,6 +605,7 @@ export function GalaxyExperience() {
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
     window.addEventListener("pointerleave", onUp);
+    window.addEventListener("pointercancel", onUp);
 
     const v = new THREE.Vector3();
     const projectLabels = () => {
@@ -767,6 +775,7 @@ export function GalaxyExperience() {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointerleave", onUp);
+      window.removeEventListener("pointercancel", onUp);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("galaxy-dive", onGalaxyDive as EventListener);
       window.removeEventListener("galaxy-nav", onGalaxyNav as EventListener);
@@ -787,7 +796,9 @@ export function GalaxyExperience() {
     <div
       ref={containerRef}
       data-state="intro"
-      className="group fixed inset-0 z-0 overflow-hidden bg-[#03040a]"
+      // touch-none: the galaxy handles its own swipes/drags, so the phone's browser
+      // doesn't claim vertical swipes as page scroll / pull-to-refresh
+      className="group fixed inset-0 z-0 touch-none overflow-hidden overscroll-none bg-[#03040a]"
     >
       <canvas className="absolute inset-0 block h-full w-full" />
 
@@ -884,14 +895,19 @@ export function GalaxyExperience() {
           <span className="relative h-[34px] w-[22px] rounded-xl border border-white/40">
             <span className="gx-dot absolute left-1/2 top-1.5 h-1.5 w-[3px] -translate-x-1/2 rounded bg-[#8fd6ff]" />
           </span>
-          <span className="font-mono text-[11px] tracking-[0.2em]">SCROLL TO EXPLORE</span>
+          <span className="font-mono text-[11px] tracking-[0.2em]">
+            <span className="pointer-coarse:hidden">SCROLL</span>
+            <span className="hidden pointer-coarse:inline">SWIPE UP</span> TO EXPLORE
+          </span>
           <span className="-mt-1 font-mono text-[10px] tracking-[0.2em] text-white/50 group-data-[quality=none]:hidden">DRAG TO SPIN</span>
         </button>
       </div>
 
       {/* select hint */}
       <div className="gx-ui pointer-events-none absolute bottom-7 left-1/2 -translate-x-1/2 text-center font-mono text-[12px] tracking-[0.1em] text-white/65 opacity-0 transition-opacity duration-500 group-data-[state=select]:opacity-100">
-        drag to spin · tap a star to enter · scroll down to get in touch
+        drag to spin · tap a star to enter ·{" "}
+        <span className="pointer-coarse:hidden">scroll down</span>
+        <span className="hidden pointer-coarse:inline">swipe up</span> to get in touch
       </div>
 
       {/* option labels (positioned by JS) */}
