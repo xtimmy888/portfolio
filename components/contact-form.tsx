@@ -125,7 +125,7 @@ export function ContactForm({ className }: { className?: string }) {
           name="message"
           required
           rows={5}
-          placeholder="Tell me about the role, project, or idea…"
+          placeholder="What would you like to talk about?"
           className={`${inputClasses} resize-y`}
         />
       </div>

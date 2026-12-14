@@ -39,8 +39,8 @@ export function GalaxyContact() {
               Let&apos;s build something
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-white/65">
-              Hiring for data engineering, data science or software roles, or have a project in
-              mind? Drop me a message. I read everything.
+              I work across data, machine learning and software. If you&apos;d like to collaborate,
+              talk through an idea or ask about my work, feel free to get in touch.
             </p>
 
             <ul className="mt-5 space-y-2">
