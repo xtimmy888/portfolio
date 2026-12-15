@@ -5,7 +5,11 @@ const nextConfig = {
   reactStrictMode: false,
   // Skills moved into the Experience page's toolkit when Research took its tab.
   async redirects() {
-    return [{ source: "/skills", destination: "/experience#toolkit", permanent: false }];
+    return [
+      { source: "/skills", destination: "/experience#toolkit", permanent: false },
+      // The watsonx hackathon project was renamed to its real name, StormBridge NL.
+      { source: "/projects/ibm-watsonx-hackathon", destination: "/projects/stormbridge-nl", permanent: true },
+    ];
   },
   images: {
     remotePatterns: [
