@@ -5,13 +5,15 @@ import { Experience } from "@/components/sections/experience";
 export const metadata: Metadata = {
   title: "Experience",
   description:
-    "Research and development roles across quantitative finance, computational chemistry, and scientific computing.",
+    "Research and development roles across quantitative finance, computational chemistry and scientific computing, with education and toolkit.",
 };
 
 export default function ExperiencePage() {
+  // Passed down so the time map's "Present" bars end at the same month on server and client.
+  const today = new Date();
   return (
     <CosmicPage>
-      <Experience />
+      <Experience now={{ year: today.getFullYear(), month: today.getMonth() }} />
     </CosmicPage>
   );
 }

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { siteUrl } from "@/lib/site";
 import { getProjectSlugs } from "@/data/projects";
+import { getResearchSlugs } from "@/data/research";
 import { getAllPosts } from "@/lib/blog";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -11,7 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/about",
     "/experience",
     "/projects",
-    "/skills",
+    "/research",
     "/blog",
   ].map((path) => ({
     url: `${siteUrl}${path}`,
@@ -27,6 +28,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
+  const researchRoutes: MetadataRoute.Sitemap = getResearchSlugs().map((slug) => ({
+    url: `${siteUrl}/research/${slug}`,
+    lastModified: now,
+    changeFrequency: "monthly",
+    priority: 0.7,
+  }));
+
   const postRoutes: MetadataRoute.Sitemap = getAllPosts().map((post) => ({
     url: `${siteUrl}/blog/${post.slug}`,
     lastModified: post.date ? new Date(post.date) : now,
@@ -34,5 +42,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.6,
   }));
 
-  return [...staticRoutes, ...projectRoutes, ...postRoutes];
+  return [...staticRoutes, ...projectRoutes, ...researchRoutes, ...postRoutes];
 }

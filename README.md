@@ -44,7 +44,6 @@ Copy `.env.example` to `.env.local` and set:
 | `CONTACT_TO_EMAIL`   | Inbox that receives contact submissions                       |
 | `CONTACT_FROM_EMAIL` | Verified sender (use `onboarding@resend.dev` for testing)     |
 | `NEXT_PUBLIC_SITE_URL` | Canonical URL for SEO / sitemap / OG (your real domain)     |
-| `GITHUB_TOKEN`       | Optional — raises the rate limit for the live GitHub stats    |
 
 > Without `RESEND_API_KEY`, the contact form still validates and returns success;
 > submissions are logged on the server instead of emailed. Wire the key to send

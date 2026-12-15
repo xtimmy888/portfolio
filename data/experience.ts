@@ -1,4 +1,8 @@
 export type Experience = {
+  /** Anchor id for the role card (the time map links to it). */
+  id: string;
+  /** Short name shown on the time map bar. */
+  short: string;
   role: string;
   org: string;
   orgNote?: string;
@@ -9,10 +13,14 @@ export type Experience = {
   summary: string;
   highlights: string[];
   tech: string[];
+  /** Optional link to the related project or research page. */
+  link?: { href: string; label: string };
 };
 
 export const experience: Experience[] = [
   {
+    id: "mqs",
+    short: "MQS Software Developer",
     role: "Software Developer",
     org: "MUN Quant Society — Data & Infrastructure Team",
     orgNote: "Student Society",
@@ -38,17 +46,19 @@ export const experience: Experience[] = [
       "GitHub Actions",
       "Git",
     ],
+    link: { href: "/projects/backtest-visualizer-screener-build", label: "See the Backtest Visualizer project" },
   },
   {
+    id: "chemistry-ra",
+    short: "Chemistry Research Assistant",
     role: "Computational Chemistry Research Assistant",
     org: "Memorial University of Newfoundland",
     orgNote: "Department of Chemistry",
     location: "St. John's, NL",
     start: "Jan 2026",
-    end: "Present",
-    current: true,
+    end: "Aug 2026",
     summary:
-      "Run all-atom molecular dynamics simulations on HPC to study protein structural stability.",
+      "Ran all-atom molecular dynamics simulations on HPC to study protein structural stability.",
     highlights: [
       "Built and ran an all-atom GROMACS molecular dynamics workflow for ubiquitin (PDB 1UBQ) on the Narval HPC cluster with a CHARMM36/TIP3P protein–water–ion system.",
       "Completed the full simulation pipeline: system preparation, energy minimization, NVT/NPT equilibration, production MD, Slurm-based HPC jobs, and checkpoint recovery.",
@@ -65,8 +75,11 @@ export const experience: Experience[] = [
       "Narval HPC",
       "Linux",
     ],
+    link: { href: "/research/gromacs-molecular-dynamics", label: "Read the research" },
   },
   {
+    id: "scientific-computing-ra",
+    short: "Scientific Computing RA",
     role: "Scientific Computing Research Assistant",
     org: "Memorial University of Newfoundland",
     orgNote: "Department of Mathematics & Statistics",
@@ -89,5 +102,6 @@ export const experience: Experience[] = [
       "pandas",
       "Matplotlib",
     ],
+    link: { href: "/research/adaptive-ode-ml", label: "Read the research" },
   },
 ];

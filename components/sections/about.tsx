@@ -3,8 +3,7 @@ import { GraduationCap, MapPin, CalendarDays } from "lucide-react";
 import { Section, SectionHeading } from "@/components/ui/section";
 import { Reveal } from "@/components/ui/reveal";
 import { Badge } from "@/components/ui/badge";
-import { education } from "@/data/education";
-import { GithubStats } from "@/components/github-stats";
+import { coursework, education } from "@/data/education";
 
 /** About page heading. */
 const HEADING = "From big questions to working code";
@@ -91,7 +90,7 @@ export function About() {
                 Relevant coursework
               </p>
               <div className="flex flex-wrap gap-1.5">
-                {education.coursework.map((course) => (
+                {coursework.map((course) => (
                   <Badge key={course}>{course}</Badge>
                 ))}
               </div>
@@ -103,10 +102,6 @@ export function About() {
               <p className="mt-1 text-sm text-muted">{education.prior.issuer}</p>
 
               <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
-                <span className="inline-flex items-center gap-1.5">
-                  <CalendarDays className="h-4 w-4 text-accent" />
-                  Graduated {education.prior.graduation}
-                </span>
                 <span className="inline-flex items-center gap-1.5">
                   <MapPin className="h-4 w-4 text-accent" />
                   {education.prior.location}
@@ -128,8 +123,6 @@ export function About() {
               </div>
             </div>
           </div>
-
-          <GithubStats />
         </Reveal>
       </div>
     </Section>

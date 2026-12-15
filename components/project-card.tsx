@@ -3,14 +3,14 @@ import { ArrowUpRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import type { Project } from "@/data/projects";
 
-/** Compact project card linking to its case-study page. */
-export function ProjectCard({ project }: { project: Project }) {
+/** Compact project card linking to its case-study page (or `href` if given). */
+export function ProjectCard({ project, href }: { project: Project; href?: string }) {
   const shownStack = project.stack.slice(0, 4);
   const extra = project.stack.length - shownStack.length;
 
   return (
     <Link
-      href={`/projects/${project.slug}`}
+      href={href ?? `/projects/${project.slug}`}
       className="group relative flex flex-col rounded-2xl border border-border bg-card p-6 transition-all duration-200 hover:-translate-y-1 hover:border-[color-mix(in_oklab,var(--accent)_45%,var(--border))] hover:shadow-[0_12px_40px_-12px_color-mix(in_oklab,var(--accent)_35%,transparent)]"
     >
       <div className="mb-3 flex items-center justify-between gap-3">

@@ -17,7 +17,7 @@ const OPTIONS: { label: string; sub: string; route: string }[] = [
   { label: "About", sub: "who i am", route: "/about" },
   { label: "Experience", sub: "where i've worked", route: "/experience" },
   { label: "Projects", sub: "selected work", route: "/projects" },
-  { label: "Skills", sub: "the stack", route: "/skills" },
+  { label: "Research", sub: "the science", route: "/research" },
   { label: "Blog", sub: "notes & posts", route: "/blog" },
 ];
 
