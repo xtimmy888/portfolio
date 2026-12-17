@@ -21,9 +21,9 @@ export default function ResearchPage() {
           description="Research assistant work at Memorial University in scientific computing and computational chemistry. Click a card to see the question, the method and what I found."
         />
 
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid auto-rows-fr gap-5 sm:grid-cols-2">
           {research.map((entry, i) => (
-            <Reveal key={entry.slug} delay={i * 0.05}>
+            <Reveal key={entry.slug} className="h-full" delay={i * 0.05}>
               <ProjectCard project={entry} href={`/research/${entry.slug}`} />
             </Reveal>
           ))}

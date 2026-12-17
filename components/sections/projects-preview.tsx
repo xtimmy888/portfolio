@@ -14,9 +14,9 @@ export function ProjectsPreview() {
         description="Real systems from research and quantitative work — each with a full case study."
       />
 
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid auto-rows-fr gap-5 sm:grid-cols-2">
         {featuredProjects.map((project, i) => (
-          <Reveal key={project.slug} delay={i * 0.06}>
+          <Reveal key={project.slug} className="h-full" delay={i * 0.06}>
             <ProjectCard project={project} />
           </Reveal>
         ))}
