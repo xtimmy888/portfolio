@@ -1,9 +1,7 @@
 import Image from "next/image";
-import { GraduationCap, MapPin, CalendarDays } from "lucide-react";
 import { Section, SectionHeading } from "@/components/ui/section";
 import { Reveal } from "@/components/ui/reveal";
 import { Badge } from "@/components/ui/badge";
-import { coursework, education } from "@/data/education";
 
 /** About page heading. */
 const HEADING = "From big questions to working code";
@@ -20,7 +18,7 @@ const FOCUS_AREAS = [
   "Data Pipelines & Quality",
   "Applied Machine Learning",
   "Data Analysis & Visualization",
-  "Software Development",
+  "Full-Stack Development",
   "Scientific Computing",
 ];
 
@@ -32,8 +30,8 @@ export function About() {
         title={HEADING}
       />
 
-      <div className="grid gap-10 lg:grid-cols-5">
-        <Reveal className="lg:col-span-3">
+      <div className="max-w-4xl">
+        <Reveal>
           <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
             <Image
               src="/me.jpg"
@@ -62,68 +60,6 @@ export function About() {
           </div>
         </Reveal>
 
-        <Reveal className="space-y-5 lg:col-span-2" delay={0.1}>
-          <div className="rounded-2xl border border-border bg-card p-6">
-            <div className="flex items-center gap-3">
-              <span className="grid h-11 w-11 place-items-center rounded-xl bg-[color-mix(in_oklab,var(--accent)_14%,transparent)] text-accent">
-                <GraduationCap className="h-5 w-5" />
-              </span>
-              <p className="font-mono text-sm text-accent">Education</p>
-            </div>
-
-            <h3 className="mt-4 text-lg font-semibold">{education.school}</h3>
-            <p className="mt-1 text-sm text-muted">{education.degree}</p>
-
-            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
-              <span className="inline-flex items-center gap-1.5">
-                <CalendarDays className="h-4 w-4 text-accent" />
-                Graduated {education.graduation}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <MapPin className="h-4 w-4 text-accent" />
-                {education.location}
-              </span>
-            </div>
-
-            <div className="mt-5 border-t border-border pt-5">
-              <p className="mb-3 text-xs font-medium uppercase tracking-wide text-muted">
-                Relevant coursework
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {coursework.map((course) => (
-                  <Badge key={course}>{course}</Badge>
-                ))}
-              </div>
-            </div>
-
-            {/* earlier qualification, laid out like the university above */}
-            <div className="mt-6 border-t border-border pt-6">
-              <h3 className="text-lg font-semibold">{education.prior.title}</h3>
-              <p className="mt-1 text-sm text-muted">{education.prior.issuer}</p>
-
-              <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
-                <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="h-4 w-4 text-accent" />
-                  {education.prior.location}
-                </span>
-              </div>
-
-              <p className="mb-3 mt-5 text-xs font-medium uppercase tracking-wide text-muted">
-                Results
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {education.prior.subjects.map((subject) => (
-                  <Badge key={subject}>
-                    <span className="mr-1 font-semibold text-accent">
-                      {education.prior.grade}
-                    </span>
-                    {subject}
-                  </Badge>
-                ))}
-              </div>
-            </div>
-          </div>
-        </Reveal>
       </div>
     </Section>
   );
