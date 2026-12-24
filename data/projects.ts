@@ -29,45 +29,40 @@ export type Project = {
   links?: ProjectLink[];
 };
 
-import { profile } from "@/data/profile";
-
-const githubProfile = profile.socials.github;
-
 export const projects: Project[] = [
   {
     slug: "backtest-visualizer-screener-build",
-    title: "MQS Backtest Visualizer — Stock Screener & No-Code Strategy Builder",
+    title: "MQS Backtest Visualizer — No-Code Strategy Builder & Stock Screener",
     tagline:
-      "Full-stack features for the Quant Society's web app: a live Stock Screener and the backend for building strategies without code.",
+      "Market data and strategy-building features for the Quant Society's backtesting web app.",
     category: "Full-Stack / Data Engineering",
     period: "Oct 2026 – Nov 2026",
     featured: true,
     summary:
-      "Built features end to end in the MUN Quant Society's Backtest Visualizer, a React + FastAPI web app that lets members run backtests and read the results without touching the trading code.",
+      "Built backend features for the no-code Strategy Builder in the MUN Quant Society's Backtest Visualizer, a React + FastAPI web app for running backtests without touching the trading code. Also built a full-stack Stock Screener on a feature branch.",
     problem:
-      "Members wanted to screen stocks and build trading strategies from the browser. That needed live market data the app didn't serve yet, indicators the engine and the chart would agree on, and saved strategies that actually traded the tickers their author picked (every saved strategy was stuck on AAPL and MSFT).",
+      "Members wanted to build trading strategies and screen stocks from the browser. That needed indicators the engine and the chart would agree on, saved strategies that traded the tickers their author picked (every saved strategy was stuck on AAPL and MSFT), and live market data the app didn't serve yet.",
     approach: [
-      "Stock Screener (frontend): built the page on the dashboard watchlist in React and TypeScript, with a watchlist table, a details panel and a trend chart, using TanStack Query for data fetching and Vitest tests for the page, the data model and the API layer.",
-      "Stock Screener (backend): added a FastAPI market-data endpoint that serves live quotes from the Financial Modeling Prep (FMP) API, with its own unit tests.",
-      "Strategy Builder indicators: taught the backtest engine to read nine technical indicators (SMA, EMA, RSI, ADX and more) from FMP, with long histories fetched in chunks, a warm-up window so values settle, and stale or missing days skipped instead of traded on.",
-      "Strategy Builder chart: added endpoints that serve indicator lines and the list of supported indicators to the Build chart, sign-in protected and cached, with clear 404/422/503 errors.",
+      "Strategy Builder indicators: extended the team's backtest engine to read nine technical indicators (SMA, EMA, RSI, ADX and more) from the Financial Modeling Prep (FMP) API, with long histories fetched in chunks, a warm-up window so values settle, and stale or missing days skipped instead of traded on.",
+      "Strategy Builder chart: added endpoints that serve indicator lines and the list of supported indicators to the Build chart, with caching, sign-in on the requests that use API quota, and clear 404/422/503 errors.",
       "Saved strategies: let a strategy trade the tickers its author chose. Tickers are normalized, checked against FMP's symbol lookup before anything is stored, and an unknown symbol returns one readable error.",
+      "Stock Screener (feature branch): built the page in React and TypeScript with a watchlist table, a details panel and a trend chart, using TanStack Query and Vitest, plus a FastAPI endpoint that serves live quotes.",
+      "How I worked: used Claude Code in the terminal, starting from a drafted plan, approving each change before it was applied, then checking the result with tests and against the engine's own numbers.",
     ],
     results: [
       "Indicator values matched the engine's own SMA, EMA and RSI exactly on real NVDA data (689 days), and the chart line matched what a live backtest traded on (437 days).",
       "Added 60+ backend unit tests across the features, with the full suite (1,470 tests) passing in CI's configuration.",
-      "Shipped a working Stock Screener in the app's dashboard.",
+      "The Strategy Builder work is merged into the team's development branch. The Stock Screener is built and tested on a feature branch and isn't part of the released app.",
     ],
     stack: [
+      "Python",
+      "FastAPI",
+      "pytest",
+      "FMP API",
       "React",
       "TypeScript",
       "TanStack Query",
       "Vitest",
-      "Python",
-      "FastAPI",
-      "PostgreSQL",
-      "pytest",
-      "FMP API",
     ],
     metrics: [
       { label: "Technical indicators", value: "9" },
@@ -86,43 +81,6 @@ export const projects: Project[] = [
         type: "github",
       },
     ],
-  },
-  {
-    slug: "quant-backtesting-engine",
-    title: "Quant Backtesting Engine",
-    tagline:
-      "A reproducible Python engine for simulating and scoring trading strategies.",
-    category: "Quantitative Finance",
-    period: "Sep 2025 – Present",
-    featured: true,
-    summary:
-      "Modular backtesting engine that makes new trading strategies plug-and-play, with realistic costs, risk controls, and consistent reporting.",
-    problem:
-      "Strategy ideas at the Quant Society were hard to compare — ad-hoc scripts, inconsistent metrics, and slow setup made results unreliable and tough to reproduce.",
-    approach: [
-      "Implemented a modular engine (pandas, NumPy) separating signal generation, position sizing, and P&L so new strategies plug in through shared data pipelines.",
-      "Modeled realistic transaction costs and risk constraints — position & cash limits, volatility targets, and exposure checks.",
-      "Produced comparable metrics (returns, volatility, Sharpe, max drawdown, turnover) with Matplotlib visualizations and SQL/PostgreSQL storage.",
-      "Containerized with Docker and automated checks with GitHub Actions for reproducible runs across the team.",
-    ],
-    results: [
-      "Cut new-strategy setup time from 1–2 hours to under 1 hour.",
-      "Standardized strategy evaluation so results are directly comparable and reproducible.",
-    ],
-    stack: [
-      "Python",
-      "pandas",
-      "NumPy",
-      "PostgreSQL",
-      "Docker",
-      "GitHub Actions",
-      "Matplotlib",
-    ],
-    metrics: [
-      { label: "Setup time", value: "60", suffix: " min", prefix: "<" },
-      { label: "Tracked metrics", value: "5", suffix: "+" },
-    ],
-    links: [{ label: "GitHub", href: githubProfile, type: "github" }],
   },
   {
     slug: "adaptive-ode-ml",
@@ -208,29 +166,38 @@ export const projects: Project[] = [
   },
   {
     slug: "sentiment-nlp-pipeline",
-    title: "Market Sentiment NLP Pipeline",
+    title: "Financial Sentiment Model & Scoring Prototype",
     tagline:
-      "Turns finance news & social posts into per-ticker daily sentiment scores.",
-    category: "NLP / Data Engineering",
-    period: "Sep 2025 – Nov 2025",
+      "A fine-tuned FinBERT classifier for financial news, plus a prototype that turns article scores into daily sentiment.",
+    category: "NLP / Machine Learning",
+    period: "Oct 2025 – Jun 2026",
     featured: true,
     summary:
-      "An NLP pipeline that converts unstructured finance news and social posts into a structured daily sentiment signal for quant models.",
+      "My part of the MUN Quant Society's sentiment work: fine-tuning FinBERT to label financial news as positive, neutral or negative, and a Python prototype that scores articles and aggregates them by day.",
     problem:
-      "Quant models needed a clean, structured sentiment signal derived from noisy, unstructured news and social-media text.",
+      "The team wanted to turn unstructured financial news into a structured signal. That meant finding out how reliably a model could read the tone of financial text, and what a daily score built from it would look like.",
     approach: [
-      "Built a Python NLP pipeline ingesting finance news/social posts via web APIs, with pandas and text-cleaning steps.",
-      "Converted text into per-ticker daily sentiment scores aligned to market data.",
-      "Logged sentiment alongside price in SQL / time-series storage (version-controlled with Git) for fast joins, visualization, and backtests across many tickers.",
+      "Fine-tuned FinBERT with PyTorch and Hugging Face on 4,846 labelled financial news sentences, using a stratified 80/20 split so both sets kept the same mix of labels.",
+      "Kept the training epoch with the lowest validation loss instead of the one with the highest accuracy, because later epochs were starting to overfit.",
+      "Wrote a scoring prototype that cleans article data, scores it in batches and maps the model's probabilities to a score from -1 to 1, with TextBlob as a simple baseline.",
+      "Aggregated article scores by day into a mean score, an article count and the share of positive articles.",
+      "Added logging and error handling to the team's news-fetching script, so one failed fetch no longer stopped it.",
     ],
     results: [
-      "Delivered a reusable daily sentiment feed consumed by downstream quant models.",
-      "Enabled multi-ticker backtests that join sentiment with price history.",
+      "Reached 83.5% validation accuracy on 970 sentences.",
+      "The FinBERT notebook is merged into the team's repository. The society's current sentiment pipeline was built by teammates.",
     ],
-    stack: ["Python", "pandas", "NLP", "Web APIs", "SQL", "Git"],
+    stack: ["Python", "PyTorch", "Hugging Face Transformers", "scikit-learn", "pandas", "TextBlob"],
     metrics: [
-      { label: "Refresh cadence", value: "Daily" },
-      { label: "Signal", value: "Per-ticker" },
+      { label: "Validation accuracy", value: "83.5", suffix: "%" },
+      { label: "Labelled sentences", value: "4,846" },
+    ],
+    links: [
+      {
+        label: "Notebook",
+        href: "https://github.com/MUNQuantSociety/MQSMaster/blob/main/NLP/model.ipynb",
+        type: "github",
+      },
     ],
   },
   {

@@ -55,6 +55,10 @@ const EXTRA_SKILL_ROLES: Record<string, string[]> = {
   "Model evaluation (PR-AUC, precision / recall)": ["scientific-computing-ra"],
   "Research & scientific writing": ["scientific-computing-ra"],
   "Financial sentiment analysis": ["mqs"],
+  "AI coding tools (Claude Code, Codex)": ["mqs"],
+  "Testing (pytest, Vitest)": ["mqs"],
+  "Data ingestion from REST APIs": ["mqs"],
+  "Technical indicators": ["mqs"],
 };
 
 /** Roles that used a skill: its name starts with one of the role's tech badges, or it's listed above. */
